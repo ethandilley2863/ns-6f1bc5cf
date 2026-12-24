@@ -1,0 +1,1 @@
+{"name": "Neon-Space Clicker", "short_name": "Neon-Space", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#07060f", "theme_color": "#07060f", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

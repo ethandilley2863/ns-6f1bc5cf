@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<!-- The page around the browser version. tools/web/build.py fills in the $GODOT_ parts. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Neon-Space Clicker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Neon-Space">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="app.webmanifest">
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="icon.png" />
+<link rel="apple-touch-icon" href="icon.png"/>
+
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07060f; color: #dff7ff; touch-action: none;
+	font: 600 15px/1.5 system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent; overscroll-behavior: none; position: fixed; inset: 0; }
+#canvas { display: block; outline: none; touch-action: none; }
+.cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+	gap: 18px; text-align: center; padding: 24px; background: radial-gradient(ellipse at center, #1a0d2e, #07060f 70%); }
+.cover[hidden] { display: none; }
+#track { width: min(320px, 60vw); height: 6px; background: #ffffff1c; }
+#bar { width: 0; height: 100%; background: #21e6ff; box-shadow: 0 0 14px #21e6ff; }
+#keep { z-index: 3; }
+#keep button { font: inherit; color: inherit; background: none; border: 1px solid #21e6ff88; padding: 12px 22px; }
+#keep div { max-width: 460px; }
+#saving { position: fixed; left: 16px; bottom: 12px; font-size: 12px; color: #9fdcec; text-shadow: 0 0 6px #000; pointer-events: none;
+	transition: opacity 1s; }
+#turn { z-index: 2; display: none; }
+#turn svg { width: 72px; animation: turn 2.4s ease-in-out infinite; }
+@keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div class="cover" id="loading">
+	<div id="words">LOADING</div>
+	<div id="track"><div id="bar"></div></div>
+</div>
+<div class="cover" id="keep" hidden>
+	<div>To put the game on your phone, tap Share, then Add to Home Screen, and open it from there.</div>
+	<button type="button">Play it here instead</button>
+</div>
+<div id="saving"></div>
+<div class="cover" id="turn">
+	<svg viewBox="0 0 48 48" fill="none" stroke="#21e6ff" stroke-width="2.5"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 38h6"/></svg>
+	<div>Turn your phone sideways to play</div>
+</div>
+<script>
+// Filled in by build.py. HOME is the folder of this version, and FILES is all that's in it
+const HOME = "v-2d207aa64e/";
+const FILES = ["index.audio.position.worklet.js", "index.audio.worklet.js", "index.js", "index.pck.0.bin", "index.pck.1.bin", "index.wasm.0.bin", "songs/cathedral_1.ogg", "songs/cathedral_2.ogg", "songs/cathedral_3.ogg", "songs/cathedral_4.ogg", "songs/cathedral_5.ogg", "songs/chip_cathedral_1.ogg", "songs/chip_cathedral_2.ogg", "songs/chip_cathedral_3.ogg", "songs/chip_cathedral_4.ogg", "songs/chip_cathedral_5.ogg", "songs/chip_nightgrid_1.ogg", "songs/chip_nightgrid_2.ogg", "songs/chip_nightgrid_3.ogg", "songs/chip_nightgrid_4.ogg", "songs/chip_nightgrid_5.ogg", "songs/chip_overture_1.ogg", "songs/chip_overture_2.ogg", "songs/chip_overture_3.ogg", "songs/chip_overture_4.ogg", "songs/chip_overture_5.ogg", "songs/chip_pressure_1.ogg", "songs/chip_pressure_2.ogg", "songs/chip_pressure_3.ogg", "songs/chip_pressure_4.ogg", "songs/chip_pressure_5.ogg", "songs/chip_redshift_1.ogg", "songs/chip_redshift_2.ogg", "songs/chip_redshift_3.ogg", "songs/chip_redshift_4.ogg", "songs/chip_redshift_5.ogg", "songs/chip_singularity_1.ogg", "songs/chip_singularity_2.ogg", "songs/chip_singularity_3.ogg", "songs/chip_singularity_4.ogg", "songs/chip_singularity_5.ogg", "songs/chip_undertow_1.ogg", "songs/chip_undertow_2.ogg", "songs/chip_undertow_3.ogg", "songs/chip_undertow_4.ogg", "songs/chip_undertow_5.ogg", "songs/nightgrid_1.ogg", "songs/nightgrid_2.ogg", "songs/nightgrid_3.ogg", "songs/nightgrid_4.ogg", "songs/nightgrid_5.ogg", "songs/overture_1.ogg", "songs/overture_2.ogg", "songs/overture_3.ogg", "songs/overture_4.ogg", "songs/overture_5.ogg", "songs/pressure_1.ogg", "songs/pressure_2.ogg", "songs/pressure_3.ogg", "songs/pressure_4.ogg", "songs/pressure_5.ogg", "songs/redshift_1.ogg", "songs/redshift_2.ogg", "songs/redshift_3.ogg", "songs/redshift_4.ogg", "songs/redshift_5.ogg", "songs/singularity_1.ogg", "songs/singularity_2.ogg", "songs/singularity_3.ogg", "songs/singularity_4.ogg", "songs/singularity_5.ogg", "songs/undertow_1.ogg", "songs/undertow_2.ogg", "songs/undertow_3.ogg", "songs/undertow_4.ogg", "songs/undertow_5.ogg"];
+// The big files, cut up by build.py: name -> its size, the size of each piece, and
+// whether it has to be unzipped
+const PIECES = {"index.pck": {"size": 28142008, "parts": [25165824, 2976184], "zipped": false}, "index.wasm": {"size": 32012415, "parts": [9519862], "zipped": true}};
+const words = document.getElementById("words");
+const bar = document.getElementById("bar");
+
+// Phones have three times the pixels the game needs. scripts/web.gd lowers this
+// further when the game runs slowly
+const sharpness = window.devicePixelRatio || 1;
+window.neonSharpness = Math.min(sharpness, 2);
+Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: () => window.neonSharpness });
+
+// The copy that's kept on the phone
+const shelf = window.caches && navigator.serviceWorker ? caches.open("neon").catch(() => null) : Promise.resolve(null);
+async function get(name) {
+	const place = new URL(HOME + name, location.href).href;
+	const kept = await shelf;
+	const copy = kept && await kept.match(place);
+	if (copy) return copy;
+	const answer = await fetchPlain(place);
+	if (!answer.ok) throw new Error(name + ": " + answer.status);
+	return answer;
+}
+
+// Kept from memory: copying an answer while it arrives takes ages once the game is running
+async function keep(name, data) {
+	const kept = await shelf;
+	const place = new URL(HOME + name, location.href).href;
+	try {
+		if (kept && !await kept.match(place)) await kept.put(place, new Response(data));
+	} catch (error) { console.warn(error); }      // no room on the phone. The game still plays
+}
+
+// Once the game runs, gets the rest of it. The page goes in last: until then, the
+// phone holds on to the version before
+async function keepAll() {
+	const kept = await shelf;
+	if (!kept) return;
+	const note = document.getElementById("saving");
+	const root = new URL("./", location.href).href;
+	try {
+		if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+		const had = await kept.match(root + "version");
+		if (had && await had.text() === HOME) return;
+		const left = [...FILES];
+		const fetchLeft = async () => {
+			while (left.length) {
+				const name = left.shift();
+				note.textContent = "Saving the game to this device: " + Math.round(100 - 100 * left.length / FILES.length) + "%";
+				if (await kept.match(root + HOME + name)) continue;
+				const answer = await fetchPlain(root + HOME + name);
+				if (!answer.ok) throw new Error(name + ": " + answer.status);
+				await kept.put(root + HOME + name, answer);
+			}
+		};
+		await Promise.all([1, 2, 3, 4].map(fetchLeft));
+		for (const name of ["app.webmanifest", "icon.png", ""]) {
+			const answer = await fetchPlain(root + name, { cache: "no-cache" });
+			const text = name ? "" : await answer.clone().text();
+			if (!answer.ok || (!name && !text.includes(HOME))) throw new Error(name + ": " + answer.status);
+			await kept.put(root + name, answer);
+		}
+		await kept.put(root + "version", new Response(HOME));
+		for (const request of await kept.keys()) {
+			const name = request.url.slice(root.length);
+			if (name.includes("/") && !name.startsWith(HOME)) await kept.delete(request);
+		}
+		note.textContent = "Saved. The game now plays without internet";
+	} catch (error) {
+		console.warn(error);
+		note.textContent = "Couldn't save the whole game to this device. It tries again next time";
+	}
+	setTimeout(() => { note.style.opacity = 0; }, 6000);
+}
+
+// Godot asks for one big file and gets the pieces, one after another
+const fetchPlain = window.fetch.bind(window);
+const total = Object.values(PIECES).flatMap(file => file.parts).reduce((a, b) => a + b, 0);
+let loaded = 0;
+window.fetch = (what, options) => {
+	const name = String(what && what.url || what).split("?")[0].split("/").pop();
+	const file = PIECES[name];
+	if (!file) return fetchPlain(what, options);
+	const parts = file.parts.map((_, i) => piece(name + "." + i + ".bin"));
+	parts.forEach(part => part.catch(() => {}));
+	let body = new ReadableStream({
+		async start(out) {
+			try {
+				for (const part of parts) out.enqueue(await part);
+				out.close();
+			} catch (error) { out.error(error); }
+		}
+	});
+	if (file.zipped) body = body.pipeThrough(new DecompressionStream("gzip"));
+	return Promise.resolve(new Response(body, { headers: {
+		"Content-Type": name.endsWith(".wasm") ? "application/wasm" : "application/octet-stream",
+		"Content-Length": String(file.size) } }));
+};
+async function piece(name, tries = 3) {
+	let got = 0;
+	try {
+		const answer = await get(name);
+		const reader = answer.body.getReader();
+		const chunks = [];
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			chunks.push(value);
+			got += value.length;
+			loaded += value.length;
+			bar.style.width = Math.min(100, 100 * loaded / total) + "%";
+		}
+		const whole = new Uint8Array(got);
+		let at = 0;
+		for (const chunk of chunks) { whole.set(chunk, at); at += chunk.length; }
+		await keep(name, whole);
+		return whole;
+	} catch (error) {
+		loaded -= got;
+		if (tries <= 1) throw error;
+		await new Promise(resolve => setTimeout(resolve, 800));
+		return piece(name, tries - 1);
+	}
+}
+
+// A song's file for scripts/web.gd: calls back with its bytes, or null
+window.neonFetch = (name, back) => get(name)
+	.then(answer => answer.arrayBuffer())
+	.then(back, () => back(null));
+
+// Sound. The effects skip Godot's limiter in a browser, so one is put in front of the
+// speakers. Phones only let sound start with a tap, and stop it after a phone call
+const contexts = [];
+for (const kind of ["AudioContext", "webkitAudioContext"]) {
+	const Plain = window[kind];
+	if (Plain) window[kind] = class extends Plain {
+		constructor(...rest) { super(...rest); contexts.push(this); }
+	};
+}
+const connect = AudioNode.prototype.connect;
+AudioNode.prototype.connect = function (to, ...rest) {
+	if (to instanceof AudioDestinationNode) {
+		if (!to.neonLimiter) {
+			const limiter = to.neonLimiter = new DynamicsCompressorNode(to.context,
+				{ threshold: -5, knee: 4, ratio: 16, attack: 0.002, release: 0.12 });
+			connect.call(limiter, to);
+		}
+		to = to.neonLimiter;
+	}
+	return connect.call(this, to, ...rest);
+};
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (error) {}
+const wake = () => contexts.forEach(context => { if (context.state !== "running") context.resume().catch(() => {}); });
+for (const kind of ["touchend", "pointerup", "click", "keydown"]) window.addEventListener(kind, wake, true);
+window.addEventListener("contextmenu", event => event.preventDefault());
+document.addEventListener("gesturestart", event => event.preventDefault());
+
+function fail(error) {
+	console.error(error);
+	document.getElementById("loading").hidden = false;
+	words.textContent = "The game couldn't start. " + (error && error.message || error);
+}
+</script>
+<script src="v-2d207aa64e/index.js"></script>
+<script>
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"v-2d207aa64e/index","experimentalVK":false,"fileSizes":{"index.pck":28142008,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const missing = Engine.getMissingFeatures({ threads: false });
+if (!window.DecompressionStream) missing.push("Your browser is too old for it.");
+if (missing.length) fail(missing.join(", "));
+else {
+	const start = () => {
+		if (window.caches && navigator.serviceWorker) navigator.serviceWorker.register("sw.js").catch(console.warn);
+		new Engine(config).startGame().then(() => {
+			document.getElementById("loading").hidden = true;
+			if (navigator.standalone !== false) keepAll();
+		}, fail);
+	};
+	// In Safari on an iPhone, not on the Home Screen: a copy kept here wouldn't reach the app there
+	if (navigator.standalone === false) {
+		const keep = document.getElementById("keep");
+		keep.hidden = false;
+		keep.querySelector("button").onclick = () => { keep.hidden = true; start(); };
+	} else start();
+}
+</script>
+</body>
+</html>
+
