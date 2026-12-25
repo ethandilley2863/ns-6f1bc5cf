@@ -53,7 +53,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060f; col
 </div>
 <script>
 // Filled in by build.py. HOME is the folder of this version, and FILES is all that's in it
-const HOME = "v-2d207aa64e/";
+const HOME = "v-797c7ae55f/";
 const FILES = ["index.audio.position.worklet.js", "index.audio.worklet.js", "index.js", "index.pck.0.bin", "index.pck.1.bin", "index.wasm.0.bin", "songs/cathedral_1.ogg", "songs/cathedral_2.ogg", "songs/cathedral_3.ogg", "songs/cathedral_4.ogg", "songs/cathedral_5.ogg", "songs/chip_cathedral_1.ogg", "songs/chip_cathedral_2.ogg", "songs/chip_cathedral_3.ogg", "songs/chip_cathedral_4.ogg", "songs/chip_cathedral_5.ogg", "songs/chip_nightgrid_1.ogg", "songs/chip_nightgrid_2.ogg", "songs/chip_nightgrid_3.ogg", "songs/chip_nightgrid_4.ogg", "songs/chip_nightgrid_5.ogg", "songs/chip_overture_1.ogg", "songs/chip_overture_2.ogg", "songs/chip_overture_3.ogg", "songs/chip_overture_4.ogg", "songs/chip_overture_5.ogg", "songs/chip_pressure_1.ogg", "songs/chip_pressure_2.ogg", "songs/chip_pressure_3.ogg", "songs/chip_pressure_4.ogg", "songs/chip_pressure_5.ogg", "songs/chip_redshift_1.ogg", "songs/chip_redshift_2.ogg", "songs/chip_redshift_3.ogg", "songs/chip_redshift_4.ogg", "songs/chip_redshift_5.ogg", "songs/chip_singularity_1.ogg", "songs/chip_singularity_2.ogg", "songs/chip_singularity_3.ogg", "songs/chip_singularity_4.ogg", "songs/chip_singularity_5.ogg", "songs/chip_undertow_1.ogg", "songs/chip_undertow_2.ogg", "songs/chip_undertow_3.ogg", "songs/chip_undertow_4.ogg", "songs/chip_undertow_5.ogg", "songs/nightgrid_1.ogg", "songs/nightgrid_2.ogg", "songs/nightgrid_3.ogg", "songs/nightgrid_4.ogg", "songs/nightgrid_5.ogg", "songs/overture_1.ogg", "songs/overture_2.ogg", "songs/overture_3.ogg", "songs/overture_4.ogg", "songs/overture_5.ogg", "songs/pressure_1.ogg", "songs/pressure_2.ogg", "songs/pressure_3.ogg", "songs/pressure_4.ogg", "songs/pressure_5.ogg", "songs/redshift_1.ogg", "songs/redshift_2.ogg", "songs/redshift_3.ogg", "songs/redshift_4.ogg", "songs/redshift_5.ogg", "songs/singularity_1.ogg", "songs/singularity_2.ogg", "songs/singularity_3.ogg", "songs/singularity_4.ogg", "songs/singularity_5.ogg", "songs/undertow_1.ogg", "songs/undertow_2.ogg", "songs/undertow_3.ogg", "songs/undertow_4.ogg", "songs/undertow_5.ogg"];
 // The big files, cut up by build.py: name -> its size, the size of each piece, and
 // whether it has to be unzipped
@@ -212,15 +212,68 @@ for (const kind of ["touchend", "pointerup", "click", "keydown"]) window.addEven
 window.addEventListener("contextmenu", event => event.preventDefault());
 document.addEventListener("gesturestart", event => event.preventDefault());
 
+// Fingers. iPhones can give every touch a number that's never been used before, but Godot
+// and the game count on the first finger being 0 and the second 1. So they get the
+// lowest number that's free
+const canvas = document.getElementById("canvas");
+const fingers = [];                // the browser's number for each finger that's down, or null
+let plainNumber;
+let lifting = false;
+
+// Tells the game that a finger is gone when the phone didn't, e.g. because it was locked
+function liftFinger(slot) {
+	lifting = true;
+	try {
+		const touch = new Touch({ identifier: slot, target: canvas, clientX: -100, clientY: -100 });
+		canvas.dispatchEvent(new TouchEvent("touchcancel", { changedTouches: [touch] }));
+	} catch (error) { console.warn(error); }
+	lifting = false;
+	fingers[slot] = null;
+}
+
+function fingersDown(event) {
+	const down = [...event.touches].map(touch => plainNumber.call(touch));
+	fingers.forEach((finger, slot) => { if (finger !== null && !down.includes(finger)) liftFinger(slot); });
+	for (const touch of event.changedTouches) {
+		const finger = plainNumber.call(touch);
+		if (fingers.includes(finger)) continue;
+		const free = fingers.indexOf(null);
+		fingers[free < 0 ? fingers.length : free] = finger;
+	}
+}
+
+// Runs after Godot has seen the event, which still needs the number
+function fingersUp(event) {
+	if (lifting) return;
+	for (const touch of event.changedTouches) {
+		const slot = fingers.indexOf(plainNumber.call(touch));
+		if (slot >= 0) fingers[slot] = null;
+	}
+}
+if (window.Touch) {                // there's none in Safari on a Mac
+	plainNumber = Object.getOwnPropertyDescriptor(Touch.prototype, "identifier").get;
+	Object.defineProperty(Touch.prototype, "identifier", { configurable: true, get() {
+		const number = plainNumber.call(this);
+		const slot = lifting ? -1 : fingers.indexOf(number);
+		return slot < 0 ? number : slot;
+	} });
+	window.addEventListener("touchstart", fingersDown, true);
+	window.addEventListener("touchend", fingersUp);
+	window.addEventListener("touchcancel", fingersUp);
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) fingers.forEach((finger, slot) => { if (finger !== null) liftFinger(slot); });
+	});
+}
+
 function fail(error) {
 	console.error(error);
 	document.getElementById("loading").hidden = false;
 	words.textContent = "The game couldn't start. " + (error && error.message || error);
 }
 </script>
-<script src="v-2d207aa64e/index.js"></script>
+<script src="v-797c7ae55f/index.js"></script>
 <script>
-const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"v-2d207aa64e/index","experimentalVK":false,"fileSizes":{"index.pck":28142008,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"v-797c7ae55f/index","experimentalVK":false,"fileSizes":{"index.pck":28142008,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const missing = Engine.getMissingFeatures({ threads: false });
 if (!window.DecompressionStream) missing.push("Your browser is too old for it.");
 if (missing.length) fail(missing.join(", "));
