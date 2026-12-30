@@ -53,11 +53,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060f; col
 </div>
 <script>
 // Filled in by build.py. HOME is the folder of this version, and FILES is all that's in it
-const HOME = "v-a37f3b69b3/";
+const HOME = "v-895f48e0f7/";
 const FILES = ["index.audio.position.worklet.js", "index.audio.worklet.js", "index.js", "index.pck.0.bin", "index.pck.1.bin", "index.wasm.0.bin", "songs/cathedral_1.ogg", "songs/cathedral_2.ogg", "songs/cathedral_3.ogg", "songs/cathedral_4.ogg", "songs/cathedral_5.ogg", "songs/chip_cathedral_1.ogg", "songs/chip_cathedral_2.ogg", "songs/chip_cathedral_3.ogg", "songs/chip_cathedral_4.ogg", "songs/chip_cathedral_5.ogg", "songs/chip_nightgrid_1.ogg", "songs/chip_nightgrid_2.ogg", "songs/chip_nightgrid_3.ogg", "songs/chip_nightgrid_4.ogg", "songs/chip_nightgrid_5.ogg", "songs/chip_overture_1.ogg", "songs/chip_overture_2.ogg", "songs/chip_overture_3.ogg", "songs/chip_overture_4.ogg", "songs/chip_overture_5.ogg", "songs/chip_pressure_1.ogg", "songs/chip_pressure_2.ogg", "songs/chip_pressure_3.ogg", "songs/chip_pressure_4.ogg", "songs/chip_pressure_5.ogg", "songs/chip_redshift_1.ogg", "songs/chip_redshift_2.ogg", "songs/chip_redshift_3.ogg", "songs/chip_redshift_4.ogg", "songs/chip_redshift_5.ogg", "songs/chip_singularity_1.ogg", "songs/chip_singularity_2.ogg", "songs/chip_singularity_3.ogg", "songs/chip_singularity_4.ogg", "songs/chip_singularity_5.ogg", "songs/chip_undertow_1.ogg", "songs/chip_undertow_2.ogg", "songs/chip_undertow_3.ogg", "songs/chip_undertow_4.ogg", "songs/chip_undertow_5.ogg", "songs/nightgrid_1.ogg", "songs/nightgrid_2.ogg", "songs/nightgrid_3.ogg", "songs/nightgrid_4.ogg", "songs/nightgrid_5.ogg", "songs/overture_1.ogg", "songs/overture_2.ogg", "songs/overture_3.ogg", "songs/overture_4.ogg", "songs/overture_5.ogg", "songs/pressure_1.ogg", "songs/pressure_2.ogg", "songs/pressure_3.ogg", "songs/pressure_4.ogg", "songs/pressure_5.ogg", "songs/redshift_1.ogg", "songs/redshift_2.ogg", "songs/redshift_3.ogg", "songs/redshift_4.ogg", "songs/redshift_5.ogg", "songs/singularity_1.ogg", "songs/singularity_2.ogg", "songs/singularity_3.ogg", "songs/singularity_4.ogg", "songs/singularity_5.ogg", "songs/undertow_1.ogg", "songs/undertow_2.ogg", "songs/undertow_3.ogg", "songs/undertow_4.ogg", "songs/undertow_5.ogg"];
 // The big files, cut up by build.py: name -> its size, the size of each piece, and
 // whether it has to be unzipped
-const PIECES = {"index.pck": {"size": 28512140, "parts": [25165824, 3346316], "zipped": false}, "index.wasm": {"size": 32012415, "parts": [9519862], "zipped": true}};
+const PIECES = {"index.pck": {"size": 28951296, "parts": [25165824, 3785472], "zipped": false}, "index.wasm": {"size": 32012415, "parts": [9519862], "zipped": true}};
 const words = document.getElementById("words");
 const bar = document.getElementById("bar");
 
@@ -271,9 +271,9 @@ function fail(error) {
 	words.textContent = "The game couldn't start. " + (error && error.message || error);
 }
 </script>
-<script src="v-a37f3b69b3/index.js"></script>
+<script src="v-895f48e0f7/index.js"></script>
 <script>
-const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"v-a37f3b69b3/index","experimentalVK":false,"fileSizes":{"index.pck":28512140,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"v-895f48e0f7/index","experimentalVK":false,"fileSizes":{"index.pck":28951296,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const missing = Engine.getMissingFeatures({ threads: false });
 if (!window.DecompressionStream) missing.push("Your browser is too old for it.");
 if (missing.length) fail(missing.join(", "));
